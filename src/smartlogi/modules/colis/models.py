@@ -1,0 +1,45 @@
+from datetime import datetime
+from enum import StrEnum
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from smartlogi.infrastructure.database import Base
+
+
+class StatutColis(StrEnum):
+    CREE = "créé"
+    COLLECTE = "collecté"
+    EN_STOCK = "en stock"
+    EN_TRANSIT = "en transit"
+    LIVRE = "livré"
+
+
+class PrioriteColis(StrEnum):
+    BASSE = "basse"
+    NORMALE = "normale"
+    HAUTE = "haute"
+
+
+class ColisModel(Base):
+    __tablename__ = "colis"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    poids: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    statut: Mapped[str] = mapped_column(String(30), nullable=False, default=StatutColis.CREE.value, index=True)
+    priorite: Mapped[str] = mapped_column(String(20), nullable=False, default=PrioriteColis.NORMALE.value, index=True)
+    ville_destination: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+
+    id_livreur: Mapped[int | None] = mapped_column(ForeignKey("livreurs.id", ondelete="SET NULL"), nullable=True, index=True)
+    id_client_expediteur: Mapped[int] = mapped_column(ForeignKey("clients_expediteurs.id", ondelete="RESTRICT"), nullable=False, index=True)
+    id_destinataire: Mapped[int] = mapped_column(ForeignKey("destinataires.id", ondelete="RESTRICT"), nullable=False, index=True)
+    id_zone: Mapped[int | None] = mapped_column(ForeignKey("zones.id", ondelete="SET NULL"), nullable=True, index=True)
+
+    date_creation: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    livreur = relationship("LivreurModel", back_populates="colis")
+    client_expediteur = relationship("ClientExpediteurModel", back_populates="colis")
+    destinataire = relationship("DestinataireModel", back_populates="colis")
+    zone = relationship("ZoneModel", back_populates="colis")
+    historiques = relationship("HistoriqueLivraisonModel", back_populates="colis", cascade="all, delete-orphan")
