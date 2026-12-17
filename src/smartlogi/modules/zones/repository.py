@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session
 
@@ -16,7 +18,7 @@ class SqlAlchemyZoneRepository:
         self.session.refresh(zone)
         return zone
 
-    def get_by_id(self, zone_id: int) -> ZoneModel | None:
+    def get_by_id(self, zone_id: UUID) -> ZoneModel | None:
         return self.session.get(ZoneModel, zone_id)
 
     def list(
@@ -35,7 +37,7 @@ class SqlAlchemyZoneRepository:
         items = list(self.session.scalars(stmt).all())
         return items, total
 
-    def update(self, zone_id: int, payload: ZoneUpdate) -> ZoneModel | None:
+    def update(self, zone_id: UUID, payload: ZoneUpdate) -> ZoneModel | None:
         zone = self.get_by_id(zone_id)
         if zone is None:
             return None
@@ -47,7 +49,7 @@ class SqlAlchemyZoneRepository:
         self.session.refresh(zone)
         return zone
 
-    def delete(self, zone_id: int) -> bool:
+    def delete(self, zone_id: UUID) -> bool:
         zone = self.get_by_id(zone_id)
         if zone is None:
             return False

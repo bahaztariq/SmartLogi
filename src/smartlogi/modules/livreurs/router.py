@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
 from smartlogi.modules.livreurs.schemas import LivreurCreate, LivreurOut, LivreurUpdate
@@ -23,7 +25,7 @@ def list_livreurs(
     sort_by: str = Query("id"),
     sort_order: str = Query("asc"),
     search: str | None = Query(None),
-    zone_id: int | None = Query(None),
+    zone_id: UUID | None = Query(None),
     service=Depends(get_service()),
 ):
     items, total = service.list(limit=size, offset=(page - 1) * size, sort_by=sort_by, sort_order=sort_order, search=search, zone_id=zone_id)
@@ -32,15 +34,15 @@ def list_livreurs(
 
 
 @router.get("/{livreur_id}", response_model=LivreurOut)
-def get_livreur(livreur_id: int, service=Depends(get_service())):
+def get_livreur(livreur_id: UUID, service=Depends(get_service())):
     return service.get(livreur_id)
 
 
 @router.patch("/{livreur_id}", response_model=LivreurOut)
-def update_livreur(livreur_id: int, payload: LivreurUpdate, service=Depends(get_service())):
+def update_livreur(livreur_id: UUID, payload: LivreurUpdate, service=Depends(get_service())):
     return service.update(livreur_id, payload)
 
 
 @router.delete("/{livreur_id}", status_code=204)
-def delete_livreur(livreur_id: int, service=Depends(get_service())):
+def delete_livreur(livreur_id: UUID, service=Depends(get_service())):
     service.delete(livreur_id)

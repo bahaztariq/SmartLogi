@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -22,6 +24,6 @@ class ClientExpediteurUpdate(BaseModel):
 
 
 class ClientExpediteurOut(ClientExpediteurBase):
-    id: int
+    id: UUID
 
     model_config = ConfigDict(from_attributes=True)

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from smartlogi.core.exceptions import NotFoundError
 from smartlogi.core.logging import get_logger
 from smartlogi.modules.clients_expediteurs.mapper import to_out
@@ -20,7 +22,7 @@ class ClientExpediteurService:
         logger.info("Client expediteur created id=%s", obj.id)
         return to_out(obj)
 
-    def get(self, client_id: int) -> ClientExpediteurOut:
+    def get(self, client_id: UUID) -> ClientExpediteurOut:
         obj = self.repository.get_by_id(client_id)
         if obj is None:
             raise NotFoundError(f"Client expediteur {client_id} not found")
@@ -40,14 +42,14 @@ class ClientExpediteurService:
         )
         return [to_out(i) for i in items], total
 
-    def update(self, client_id: int, payload: ClientExpediteurUpdate) -> ClientExpediteurOut:
+    def update(self, client_id: UUID, payload: ClientExpediteurUpdate) -> ClientExpediteurOut:
         obj = self.repository.update(client_id, payload)
         if obj is None:
             raise NotFoundError(f"Client expediteur {client_id} not found")
         logger.info("Client expediteur updated id=%s", client_id)
         return to_out(obj)
 
-    def delete(self, client_id: int) -> None:
+    def delete(self, client_id: UUID) -> None:
         if not self.repository.delete(client_id):
             raise NotFoundError(f"Client expediteur {client_id} not found")
         logger.info("Client expediteur deleted id=%s", client_id)

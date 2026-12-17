@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
 from smartlogi.modules.zones.schemas import ZoneCreate, ZoneOut, ZoneUpdate
@@ -35,15 +37,15 @@ def list_zones(
 
 
 @router.get("/{zone_id}", response_model=ZoneOut)
-def get_zone(zone_id: int, service=Depends(get_service())):
+def get_zone(zone_id: UUID, service=Depends(get_service())):
     return service.get_zone(zone_id)
 
 
 @router.patch("/{zone_id}", response_model=ZoneOut)
-def update_zone(zone_id: int, payload: ZoneUpdate, service=Depends(get_service())):
+def update_zone(zone_id: UUID, payload: ZoneUpdate, service=Depends(get_service())):
     return service.update_zone(zone_id, payload)
 
 
 @router.delete("/{zone_id}", status_code=204)
-def delete_zone(zone_id: int, service=Depends(get_service())):
+def delete_zone(zone_id: UUID, service=Depends(get_service())):
     service.delete_zone(zone_id)

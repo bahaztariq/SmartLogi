@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
 from smartlogi.modules.clients_expediteurs.schemas import (
@@ -37,15 +39,15 @@ def list_clients(
 
 
 @router.get("/{client_id}", response_model=ClientExpediteurOut)
-def get_client(client_id: int, service=Depends(get_service())):
+def get_client(client_id: UUID, service=Depends(get_service())):
     return service.get(client_id)
 
 
 @router.patch("/{client_id}", response_model=ClientExpediteurOut)
-def update_client(client_id: int, payload: ClientExpediteurUpdate, service=Depends(get_service())):
+def update_client(client_id: UUID, payload: ClientExpediteurUpdate, service=Depends(get_service())):
     return service.update(client_id, payload)
 
 
 @router.delete("/{client_id}", status_code=204)
-def delete_client(client_id: int, service=Depends(get_service())):
+def delete_client(client_id: UUID, service=Depends(get_service())):
     service.delete(client_id)

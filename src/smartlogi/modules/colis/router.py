@@ -1,6 +1,14 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
-from smartlogi.modules.colis.schemas import ColisAssign, ColisCreate, ColisOut, ColisStatusUpdate, ColisUpdate
+from smartlogi.modules.colis.schemas import (
+    ColisAssign,
+    ColisCreate,
+    ColisOut,
+    ColisStatusUpdate,
+    ColisUpdate,
+)
 from smartlogi.shared.pagination import PaginatedResponse
 
 router = APIRouter(prefix="/colis", tags=["Colis"])
@@ -24,12 +32,12 @@ def list_colis(
     sort_order: str = Query("asc"),
     search: str | None = Query(None),
     statut: str | None = Query(None),
-    zone_id: int | None = Query(None),
+    zone_id: UUID | None = Query(None),
     ville: str | None = Query(None),
     priorite: str | None = Query(None),
-    client_id: int | None = Query(None),
-    destinataire_id: int | None = Query(None),
-    livreur_id: int | None = Query(None),
+    client_id: UUID | None = Query(None),
+    destinataire_id: UUID | None = Query(None),
+    livreur_id: UUID | None = Query(None),
     service=Depends(get_service()),
 ):
     items, total = service.list(
@@ -51,25 +59,25 @@ def list_colis(
 
 
 @router.get("/{colis_id}", response_model=ColisOut)
-def get_colis(colis_id: int, service=Depends(get_service())):
+def get_colis(colis_id: UUID, service=Depends(get_service())):
     return service.get(colis_id)
 
 
 @router.patch("/{colis_id}", response_model=ColisOut)
-def update_colis(colis_id: int, payload: ColisUpdate, service=Depends(get_service())):
+def update_colis(colis_id: UUID, payload: ColisUpdate, service=Depends(get_service())):
     return service.update(colis_id, payload)
 
 
 @router.patch("/{colis_id}/statut", response_model=ColisOut)
-def update_colis_status(colis_id: int, payload: ColisStatusUpdate, service=Depends(get_service())):
+def update_colis_status(colis_id: UUID, payload: ColisStatusUpdate, service=Depends(get_service())):
     return service.update_status(colis_id, payload)
 
 
 @router.patch("/{colis_id}/assign", response_model=ColisOut)
-def assign_colis(colis_id: int, payload: ColisAssign, service=Depends(get_service())):
+def assign_colis(colis_id: UUID, payload: ColisAssign, service=Depends(get_service())):
     return service.assign_livreur(colis_id, payload)
 
 
 @router.delete("/{colis_id}", status_code=204)
-def delete_colis(colis_id: int, service=Depends(get_service())):
+def delete_colis(colis_id: UUID, service=Depends(get_service())):
     service.delete(colis_id)

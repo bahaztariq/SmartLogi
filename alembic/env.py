@@ -1,12 +1,13 @@
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from alembic import context
 from smartlogi.core.config import get_settings
 from smartlogi.infrastructure.database import Base
 
 # Import models so Alembic can detect metadata
+from smartlogi.modules.chatbot import models as chatbot_models  # noqa: F401
 from smartlogi.modules.clients_expediteurs import models as clients_models  # noqa: F401
 from smartlogi.modules.colis import models as colis_models  # noqa: F401
 from smartlogi.modules.destinataires import models as destinataires_models  # noqa: F401

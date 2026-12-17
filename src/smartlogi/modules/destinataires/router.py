@@ -1,6 +1,12 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
-from smartlogi.modules.destinataires.schemas import DestinataireCreate, DestinataireOut, DestinataireUpdate
+from smartlogi.modules.destinataires.schemas import (
+    DestinataireCreate,
+    DestinataireOut,
+    DestinataireUpdate,
+)
 from smartlogi.shared.pagination import PaginatedResponse
 
 router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
@@ -31,15 +37,15 @@ def list_destinataires(
 
 
 @router.get("/{destinataire_id}", response_model=DestinataireOut)
-def get_destinataire(destinataire_id: int, service=Depends(get_service())):
+def get_destinataire(destinataire_id: UUID, service=Depends(get_service())):
     return service.get(destinataire_id)
 
 
 @router.patch("/{destinataire_id}", response_model=DestinataireOut)
-def update_destinataire(destinataire_id: int, payload: DestinataireUpdate, service=Depends(get_service())):
+def update_destinataire(destinataire_id: UUID, payload: DestinataireUpdate, service=Depends(get_service())):
     return service.update(destinataire_id, payload)
 
 
 @router.delete("/{destinataire_id}", status_code=204)
-def delete_destinataire(destinataire_id: int, service=Depends(get_service())):
+def delete_destinataire(destinataire_id: UUID, service=Depends(get_service())):
     service.delete(destinataire_id)

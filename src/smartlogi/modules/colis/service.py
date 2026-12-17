@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from smartlogi.core.exceptions import NotFoundError
 from smartlogi.core.logging import get_logger
 from smartlogi.core.ports import HistoriqueWriterPort
@@ -39,10 +41,10 @@ class ColisService:
     def _ensure_refs(
         self,
         *,
-        client_id: int | None = None,
-        destinataire_id: int | None = None,
-        zone_id: int | None = None,
-        livreur_id: int | None = None,
+        client_id: UUID | None = None,
+        destinataire_id: UUID | None = None,
+        zone_id: UUID | None = None,
+        livreur_id: UUID | None = None,
     ) -> None:
         if client_id is not None and self.client_repository.get_by_id(client_id) is None:
             raise NotFoundError(f"Client expediteur {client_id} not found")
@@ -69,7 +71,7 @@ class ColisService:
         logger.info("Colis created id=%s", colis.id)
         return to_out(colis)
 
-    def get(self, colis_id: int) -> ColisOut:
+    def get(self, colis_id: UUID) -> ColisOut:
         colis = self.repository.get_by_id(colis_id)
         if colis is None:
             raise NotFoundError(f"Colis {colis_id} not found")
@@ -79,7 +81,7 @@ class ColisService:
         items, total = self.repository.list(**kwargs)
         return [to_out(i) for i in items], total
 
-    def update(self, colis_id: int, payload: ColisUpdate) -> ColisOut:
+    def update(self, colis_id: UUID, payload: ColisUpdate) -> ColisOut:
         data = payload.model_dump(exclude_unset=True)
         self._ensure_refs(
             client_id=data.get("id_client_expediteur"),
@@ -93,7 +95,7 @@ class ColisService:
         logger.info("Colis updated id=%s", colis_id)
         return to_out(colis)
 
-    def update_status(self, colis_id: int, payload: ColisStatusUpdate) -> ColisOut:
+    def update_status(self, colis_id: UUID, payload: ColisStatusUpdate) -> ColisOut:
         colis = self.repository.set_status(colis_id, payload.statut.value)
         if colis is None:
             raise NotFoundError(f"Colis {colis_id} not found")
@@ -105,7 +107,7 @@ class ColisService:
         logger.info("Colis status updated id=%s statut=%s", colis_id, payload.statut.value)
         return to_out(colis)
 
-    def assign_livreur(self, colis_id: int, payload: ColisAssign) -> ColisOut:
+    def assign_livreur(self, colis_id: UUID, payload: ColisAssign) -> ColisOut:
         self._ensure_refs(livreur_id=payload.id_livreur)
         colis = self.repository.assign_livreur(colis_id, payload.id_livreur)
         if colis is None:
@@ -118,7 +120,7 @@ class ColisService:
         logger.info("Colis assigned id=%s livreur_id=%s", colis_id, payload.id_livreur)
         return to_out(colis)
 
-    def delete(self, colis_id: int) -> None:
+    def delete(self, colis_id: UUID) -> None:
         if not self.repository.delete(colis_id):
             raise NotFoundError(f"Colis {colis_id} not found")
         logger.info("Colis deleted id=%s", colis_id)

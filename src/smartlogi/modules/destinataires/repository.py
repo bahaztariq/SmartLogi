@@ -1,8 +1,13 @@
+from uuid import UUID
+
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from smartlogi.modules.destinataires.models import DestinataireModel
-from smartlogi.modules.destinataires.schemas import DestinataireCreate, DestinataireUpdate
+from smartlogi.modules.destinataires.schemas import (
+    DestinataireCreate,
+    DestinataireUpdate,
+)
 
 
 class SqlAlchemyDestinataireRepository:
@@ -16,7 +21,7 @@ class SqlAlchemyDestinataireRepository:
         self.session.refresh(obj)
         return obj
 
-    def get_by_id(self, dest_id: int) -> DestinataireModel | None:
+    def get_by_id(self, dest_id: UUID) -> DestinataireModel | None:
         return self.session.get(DestinataireModel, dest_id)
 
     def list(self, *, limit: int, offset: int, sort_by: str, sort_order: str, search: str | None):
@@ -33,7 +38,7 @@ class SqlAlchemyDestinataireRepository:
         stmt = stmt.order_by(order).offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all()), total
 
-    def update(self, dest_id: int, payload: DestinataireUpdate):
+    def update(self, dest_id: UUID, payload: DestinataireUpdate):
         obj = self.get_by_id(dest_id)
         if obj is None:
             return None
@@ -43,7 +48,7 @@ class SqlAlchemyDestinataireRepository:
         self.session.refresh(obj)
         return obj
 
-    def delete(self, dest_id: int) -> bool:
+    def delete(self, dest_id: UUID) -> bool:
         obj = self.get_by_id(dest_id)
         if obj is None:
             return False

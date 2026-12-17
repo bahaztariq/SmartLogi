@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -19,7 +21,7 @@ class SqlAlchemyClientExpediteurRepository:
         self.session.refresh(obj)
         return obj
 
-    def get_by_id(self, client_id: int) -> ClientExpediteurModel | None:
+    def get_by_id(self, client_id: UUID) -> ClientExpediteurModel | None:
         return self.session.get(ClientExpediteurModel, client_id)
 
     def list(
@@ -50,7 +52,7 @@ class SqlAlchemyClientExpediteurRepository:
         stmt = stmt.order_by(order_clause).offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all()), total
 
-    def update(self, client_id: int, payload: ClientExpediteurUpdate) -> ClientExpediteurModel | None:
+    def update(self, client_id: UUID, payload: ClientExpediteurUpdate) -> ClientExpediteurModel | None:
         obj = self.get_by_id(client_id)
         if obj is None:
             return None
@@ -60,7 +62,7 @@ class SqlAlchemyClientExpediteurRepository:
         self.session.refresh(obj)
         return obj
 
-    def delete(self, client_id: int) -> bool:
+    def delete(self, client_id: UUID) -> bool:
         obj = self.get_by_id(client_id)
         if obj is None:
             return False

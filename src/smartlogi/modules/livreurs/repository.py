@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -16,10 +18,10 @@ class SqlAlchemyLivreurRepository:
         self.session.refresh(obj)
         return obj
 
-    def get_by_id(self, livreur_id: int) -> LivreurModel | None:
+    def get_by_id(self, livreur_id: UUID) -> LivreurModel | None:
         return self.session.get(LivreurModel, livreur_id)
 
-    def list(self, *, limit: int, offset: int, sort_by: str, sort_order: str, search: str | None, zone_id: int | None):
+    def list(self, *, limit: int, offset: int, sort_by: str, sort_order: str, search: str | None, zone_id: UUID | None):
         stmt = select(LivreurModel)
         count_stmt = select(func.count()).select_from(LivreurModel)
         filters = []
@@ -38,7 +40,7 @@ class SqlAlchemyLivreurRepository:
         stmt = stmt.order_by(order).offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all()), total
 
-    def update(self, livreur_id: int, payload: LivreurUpdate):
+    def update(self, livreur_id: UUID, payload: LivreurUpdate):
         obj = self.get_by_id(livreur_id)
         if obj is None:
             return None
@@ -48,7 +50,7 @@ class SqlAlchemyLivreurRepository:
         self.session.refresh(obj)
         return obj
 
-    def delete(self, livreur_id: int) -> bool:
+    def delete(self, livreur_id: UUID) -> bool:
         obj = self.get_by_id(livreur_id)
         if obj is None:
             return False

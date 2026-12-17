@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Query
 
 from smartlogi.modules.historique_livraison.schemas import HistoriqueOut
@@ -13,7 +15,7 @@ def get_service():
 
 @router.get("/colis/{colis_id}", response_model=PaginatedResponse[HistoriqueOut])
 def list_historique_for_colis(
-    colis_id: int,
+    colis_id: UUID,
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=200),
     service=Depends(get_service()),

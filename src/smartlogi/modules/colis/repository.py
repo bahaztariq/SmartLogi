@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -26,7 +28,7 @@ class SqlAlchemyColisRepository:
         self.session.refresh(obj)
         return obj
 
-    def get_by_id(self, colis_id: int) -> ColisModel | None:
+    def get_by_id(self, colis_id: UUID) -> ColisModel | None:
         return self.session.get(ColisModel, colis_id)
 
     def list(
@@ -38,12 +40,12 @@ class SqlAlchemyColisRepository:
         sort_order: str,
         search: str | None,
         statut: str | None,
-        zone_id: int | None,
+        zone_id: UUID | None,
         ville: str | None,
         priorite: str | None,
-        client_id: int | None,
-        destinataire_id: int | None,
-        livreur_id: int | None,
+        client_id: UUID | None,
+        destinataire_id: UUID | None,
+        livreur_id: UUID | None,
     ) -> tuple[list[ColisModel], int]:
         stmt = select(ColisModel)
         count_stmt = select(func.count()).select_from(ColisModel)
@@ -76,7 +78,7 @@ class SqlAlchemyColisRepository:
         stmt = stmt.order_by(order).offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all()), total
 
-    def update(self, colis_id: int, payload: ColisUpdate) -> ColisModel | None:
+    def update(self, colis_id: UUID, payload: ColisUpdate) -> ColisModel | None:
         obj = self.get_by_id(colis_id)
         if obj is None:
             return None
@@ -89,7 +91,7 @@ class SqlAlchemyColisRepository:
         self.session.refresh(obj)
         return obj
 
-    def set_status(self, colis_id: int, statut: str) -> ColisModel | None:
+    def set_status(self, colis_id: UUID, statut: str) -> ColisModel | None:
         obj = self.get_by_id(colis_id)
         if obj is None:
             return None
@@ -98,7 +100,7 @@ class SqlAlchemyColisRepository:
         self.session.refresh(obj)
         return obj
 
-    def assign_livreur(self, colis_id: int, livreur_id: int) -> ColisModel | None:
+    def assign_livreur(self, colis_id: UUID, livreur_id: UUID) -> ColisModel | None:
         obj = self.get_by_id(colis_id)
         if obj is None:
             return None
@@ -107,7 +109,7 @@ class SqlAlchemyColisRepository:
         self.session.refresh(obj)
         return obj
 
-    def delete(self, colis_id: int) -> bool:
+    def delete(self, colis_id: UUID) -> bool:
         obj = self.get_by_id(colis_id)
         if obj is None:
             return False
