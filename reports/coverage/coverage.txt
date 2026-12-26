@@ -1,0 +1,93 @@
+........................................................................ [ 82%]
+...............                                                          [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                                       Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------------------------
+src/smartlogi/__init__.py                                      2      1    50%   2
+src/smartlogi/api.py                                          20      0   100%
+src/smartlogi/core/__init__.py                                 0      0   100%
+src/smartlogi/core/config.py                                  27      0   100%
+src/smartlogi/core/exceptions.py                              26      0   100%
+src/smartlogi/core/logging.py                                  8      0   100%
+src/smartlogi/core/ports.py                                    4      0   100%
+src/smartlogi/di.py                                           64      2    97%   138, 144
+src/smartlogi/infrastructure/__init__.py                       0      0   100%
+src/smartlogi/infrastructure/database.py                      18      8    56%   31-39
+src/smartlogi/main.py                                         22      3    86%   42-45
+src/smartlogi/modules/__init__.py                              0      0   100%
+src/smartlogi/modules/auth/__init__.py                         0      0   100%
+src/smartlogi/modules/auth/mapper.py                           4      0   100%
+src/smartlogi/modules/auth/models.py                          20      0   100%
+src/smartlogi/modules/auth/ports.py                            4      0   100%
+src/smartlogi/modules/auth/repository.py                      17      0   100%
+src/smartlogi/modules/auth/router.py                          23      0   100%
+src/smartlogi/modules/auth/schemas.py                         26      0   100%
+src/smartlogi/modules/auth/security.py                        41      1    98%   63
+src/smartlogi/modules/auth/service.py                         39      0   100%
+src/smartlogi/modules/chatbot/__init__.py                      0      0   100%
+src/smartlogi/modules/chatbot/mapper.py                        0      0   100%
+src/smartlogi/modules/chatbot/models.py                       12      0   100%
+src/smartlogi/modules/chatbot/ports.py                         3      0   100%
+src/smartlogi/modules/chatbot/repository.py                    0      0   100%
+src/smartlogi/modules/chatbot/router.py                        9      0   100%
+src/smartlogi/modules/chatbot/schemas.py                       7      0   100%
+src/smartlogi/modules/chatbot/service.py                      29      0   100%
+src/smartlogi/modules/clients_expediteurs/__init__.py          0      0   100%
+src/smartlogi/modules/clients_expediteurs/mapper.py           10      4    60%   14, 18-20
+src/smartlogi/modules/clients_expediteurs/models.py           13      0   100%
+src/smartlogi/modules/clients_expediteurs/ports.py             6      0   100%
+src/smartlogi/modules/clients_expediteurs/repository.py       45      6    87%   39-47, 58, 68
+src/smartlogi/modules/clients_expediteurs/router.py           27      1    96%   45
+src/smartlogi/modules/clients_expediteurs/schemas.py          19      0   100%
+src/smartlogi/modules/clients_expediteurs/service.py          32      0   100%
+src/smartlogi/modules/colis/__init__.py                        0      0   100%
+src/smartlogi/modules/colis/mapper.py                         11      0   100%
+src/smartlogi/modules/colis/models.py                         35      0   100%
+src/smartlogi/modules/colis/ports.py                           5      0   100%
+src/smartlogi/modules/colis/repository.py                     80      9    89%   54-55, 59, 67, 84, 88, 97, 106, 115
+src/smartlogi/modules/colis/router.py                         39      0   100%
+src/smartlogi/modules/colis/schemas.py                        47      0   100%
+src/smartlogi/modules/colis/service.py                        96      3    97%   52, 56, 100
+src/smartlogi/modules/destinataires/__init__.py                0      0   100%
+src/smartlogi/modules/destinataires/mapper.py                  8      3    62%   13-15
+src/smartlogi/modules/destinataires/models.py                 13      0   100%
+src/smartlogi/modules/destinataires/ports.py                   5      0   100%
+src/smartlogi/modules/destinataires/repository.py             45      6    87%   31-34, 44, 54
+src/smartlogi/modules/destinataires/router.py                 28      1    96%   50
+src/smartlogi/modules/destinataires/schemas.py                19      0   100%
+src/smartlogi/modules/destinataires/service.py                32      0   100%
+src/smartlogi/modules/historique_livraison/__init__.py         0      0   100%
+src/smartlogi/modules/historique_livraison/mapper.py           4      0   100%
+src/smartlogi/modules/historique_livraison/models.py          13      0   100%
+src/smartlogi/modules/historique_livraison/ports.py            4      0   100%
+src/smartlogi/modules/historique_livraison/repository.py      18      0   100%
+src/smartlogi/modules/historique_livraison/router.py          15      0   100%
+src/smartlogi/modules/historique_livraison/schemas.py         14      0   100%
+src/smartlogi/modules/historique_livraison/service.py         21      0   100%
+src/smartlogi/modules/livreurs/__init__.py                     0      0   100%
+src/smartlogi/modules/livreurs/mapper.py                       8      3    62%   10-12
+src/smartlogi/modules/livreurs/models.py                      14      0   100%
+src/smartlogi/modules/livreurs/ports.py                        5      0   100%
+src/smartlogi/modules/livreurs/repository.py                  50      3    94%   32, 46, 56
+src/smartlogi/modules/livreurs/router.py                      27      1    96%   40
+src/smartlogi/modules/livreurs/schemas.py                     19      0   100%
+src/smartlogi/modules/livreurs/service.py                     40      0   100%
+src/smartlogi/modules/zones/__init__.py                        0      0   100%
+src/smartlogi/modules/zones/mapper.py                         12      1    92%   17
+src/smartlogi/modules/zones/models.py                         11      0   100%
+src/smartlogi/modules/zones/ports.py                           6      0   100%
+src/smartlogi/modules/zones/repository.py                     41      3    93%   43, 47, 55
+src/smartlogi/modules/zones/router.py                         27      0   100%
+src/smartlogi/modules/zones/schemas.py                        13      0   100%
+src/smartlogi/modules/zones/service.py                        33      0   100%
+src/smartlogi/seed.py                                         24      1    96%   40
+src/smartlogi/shared/__init__.py                               0      0   100%
+src/smartlogi/shared/pagination.py                            20      2    90%   16, 20
+src/smartlogi/shared/responses.py                             17      2    88%   30, 41
+----------------------------------------------------------------------------------------
+TOTAL                                                       1496     64    96%
+Coverage HTML written to dir reports/coverage/html
+Required test coverage of 80.0% reached. Total coverage: 95.72%
+87 passed in 28.26s
