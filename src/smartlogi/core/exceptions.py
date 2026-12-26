@@ -29,3 +29,13 @@ class ConflictError(AppError):
 class ExternalServiceError(AppError):
     status_code = 502
     error_code = "external_service_error"
+
+
+class UnauthorizedError(AppError):
+    status_code = 401
+    error_code = "unauthorized"
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    error_code = "forbidden"
