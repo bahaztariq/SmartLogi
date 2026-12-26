@@ -1,3 +1,4 @@
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends
@@ -5,10 +6,15 @@ from sqlalchemy.orm import Session
 
 from smartlogi.core.config import Settings, get_settings
 from smartlogi.infrastructure.database import get_db_session
+from smartlogi.modules.auth.ports import UserRepositoryPort
+from smartlogi.modules.auth.repository import SqlAlchemyUserRepository
+from smartlogi.modules.auth.service import AuthService
 from smartlogi.modules.chatbot.ports import ChatbotClientPort
 from smartlogi.modules.chatbot.service import ChatbotService, HuggingFaceChatbotClient
 from smartlogi.modules.clients_expediteurs.ports import ClientExpediteurRepositoryPort
-from smartlogi.modules.clients_expediteurs.repository import SqlAlchemyClientExpediteurRepository
+from smartlogi.modules.clients_expediteurs.repository import (
+    SqlAlchemyClientExpediteurRepository,
+)
 from smartlogi.modules.clients_expediteurs.service import ClientExpediteurService
 from smartlogi.modules.colis.ports import ColisRepositoryPort
 from smartlogi.modules.colis.repository import SqlAlchemyColisRepository
@@ -17,7 +23,9 @@ from smartlogi.modules.destinataires.ports import DestinataireRepositoryPort
 from smartlogi.modules.destinataires.repository import SqlAlchemyDestinataireRepository
 from smartlogi.modules.destinataires.service import DestinataireService
 from smartlogi.modules.historique_livraison.ports import HistoriqueRepositoryPort
-from smartlogi.modules.historique_livraison.repository import SqlAlchemyHistoriqueRepository
+from smartlogi.modules.historique_livraison.repository import (
+    SqlAlchemyHistoriqueRepository,
+)
 from smartlogi.modules.historique_livraison.service import HistoriqueService
 from smartlogi.modules.livreurs.ports import LivreurRepositoryPort
 from smartlogi.modules.livreurs.repository import SqlAlchemyLivreurRepository
@@ -54,6 +62,10 @@ def get_colis_repository(session: DbSession) -> ColisRepositoryPort:
 
 def get_historique_repository(session: DbSession) -> HistoriqueRepositoryPort:
     return SqlAlchemyHistoriqueRepository(session)
+
+
+def get_user_repository(session: DbSession) -> UserRepositoryPort:
+    return SqlAlchemyUserRepository(session)
 
 
 # ---------- services ----------
@@ -109,10 +121,21 @@ def get_colis_service(
     )
 
 
+def get_auth_service(
+    user_repository: Annotated[UserRepositoryPort, Depends(get_user_repository)],
+    client_repository: Annotated[ClientExpediteurRepositoryPort, Depends(get_client_expediteur_repository)],
+    livreur_repository: Annotated[LivreurRepositoryPort, Depends(get_livreur_repository)],
+    settings: AppSettings,
+) -> AuthService:
+    return AuthService(user_repository, client_repository, livreur_repository, settings)
+
+
 # ---------- chatbot ----------
 
-def get_chatbot_client(settings: AppSettings) -> ChatbotClientPort:
-    return HuggingFaceChatbotClient(settings)
+@lru_cache
+def get_chatbot_client() -> ChatbotClientPort:
+    # One shared client: connecting to the HF Space is slow, so do it once.
+    return HuggingFaceChatbotClient(get_settings())
 
 
 def get_chatbot_service(

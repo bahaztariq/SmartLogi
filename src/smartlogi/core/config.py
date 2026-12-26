@@ -1,5 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,10 +19,18 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    chatbot_api_url: str
-    chatbot_api_key: str
-    chatbot_model: str
-    chatbot_timeout_seconds: int
+    chatbot_space: str = "bahaztariq/customer-support-test"
+    chatbot_api_key: str | None = None  # optional HF token (ZeroGPU quota)
+    chatbot_model: str = "lora"
+    chatbot_timeout_seconds: int = 120
+
+    secret_key: SecretStr
+    algorithm: Literal["HS256"] = "HS256"
+    access_token_expire_minutes: int = Field(default=30, gt=0)
+
+    # optional first GESTIONNAIRE account, created by `python -m smartlogi.seed`
+    gestionnaire_email: str | None = None
+    gestionnaire_password: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
