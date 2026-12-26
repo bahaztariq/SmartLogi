@@ -12,7 +12,8 @@ class ColisBase(BaseModel):
     poids: Decimal = Field(..., gt=0)
     priorite: PrioriteColis = PrioriteColis.NORMALE
     ville_destination: str = Field(..., min_length=1, max_length=100)
-    id_client_expediteur: UUID
+    # required for a gestionnaire; a client expediteur always gets his own id
+    id_client_expediteur: UUID | None = None
     id_destinataire: UUID
     id_zone: UUID | None = None
     id_livreur: UUID | None = None
@@ -56,3 +57,9 @@ class ColisOut(BaseModel):
     date_creation: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ColisPublicStatus(BaseModel):
+    statut: str
+    derniere_mise_a_jour: datetime
+    ville_destination: str

@@ -1,16 +1,18 @@
 from uuid import UUID
 
-from smartlogi.core.exceptions import NotFoundError
+from smartlogi.core.exceptions import ForbiddenError, NotFoundError, ValidationError
 from smartlogi.core.logging import get_logger
 from smartlogi.core.ports import HistoriqueWriterPort
+from smartlogi.modules.auth.models import Role, UserModel
 from smartlogi.modules.clients_expediteurs.ports import ClientExpediteurRepositoryPort
 from smartlogi.modules.colis.mapper import to_out
-from smartlogi.modules.colis.models import StatutColis
+from smartlogi.modules.colis.models import NEXT_STATUT
 from smartlogi.modules.colis.ports import ColisRepositoryPort
 from smartlogi.modules.colis.schemas import (
     ColisAssign,
     ColisCreate,
     ColisOut,
+    ColisPublicStatus,
     ColisStatusUpdate,
     ColisUpdate,
 )
@@ -55,7 +57,28 @@ class ColisService:
         if livreur_id is not None and self.livreur_repository.get_by_id(livreur_id) is None:
             raise NotFoundError(f"Livreur {livreur_id} not found")
 
-    def create(self, payload: ColisCreate) -> ColisOut:
+    def _get_or_404(self, colis_id: UUID):
+        colis = self.repository.get_by_id(colis_id)
+        if colis is None:
+            raise NotFoundError(f"Colis {colis_id} not found")
+        return colis
+
+    @staticmethod
+    def _check_owner(colis, user: UserModel) -> None:
+        """Livreur: only his assigned colis. Client: only his own colis."""
+        if user.role == Role.LIVREUR and colis.id_livreur != user.id_livreur:
+            raise ForbiddenError("This colis is not assigned to you")
+        if user.role == Role.CLIENT_EXPEDITEUR and colis.id_client_expediteur != user.id_client_expediteur:
+            raise ForbiddenError("This colis is not yours")
+
+    def create(self, payload: ColisCreate, user: UserModel) -> ColisOut:
+        if user.role == Role.CLIENT_EXPEDITEUR:
+            # a client creates a request for himself, without choosing the livreur
+            payload = payload.model_copy(
+                update={"id_client_expediteur": user.id_client_expediteur, "id_livreur": None}
+            )
+        if payload.id_client_expediteur is None:
+            raise ValidationError("id_client_expediteur is required")
         self._ensure_refs(
             client_id=payload.id_client_expediteur,
             destinataire_id=payload.id_destinataire,
@@ -71,13 +94,26 @@ class ColisService:
         logger.info("Colis created id=%s", colis.id)
         return to_out(colis)
 
-    def get(self, colis_id: UUID) -> ColisOut:
-        colis = self.repository.get_by_id(colis_id)
-        if colis is None:
-            raise NotFoundError(f"Colis {colis_id} not found")
+    def get(self, colis_id: UUID, user: UserModel) -> ColisOut:
+        colis = self._get_or_404(colis_id)
+        self._check_owner(colis, user)
         return to_out(colis)
 
-    def list(self, **kwargs):
+    def get_public_status(self, colis_id: UUID) -> ColisPublicStatus:
+        colis = self._get_or_404(colis_id)
+        dates = [h.date_changement for h in colis.historiques] or [colis.date_creation]
+        return ColisPublicStatus(
+            statut=colis.statut,
+            derniere_mise_a_jour=max(dates),
+            ville_destination=colis.ville_destination,
+        )
+
+    def list(self, user: UserModel, **kwargs):
+        # data isolation: livreur / client only see their own colis
+        if user.role == Role.LIVREUR:
+            kwargs["livreur_id"] = user.id_livreur
+        elif user.role == Role.CLIENT_EXPEDITEUR:
+            kwargs["client_id"] = user.id_client_expediteur
         items, total = self.repository.list(**kwargs)
         return [to_out(i) for i in items], total
 
@@ -95,10 +131,12 @@ class ColisService:
         logger.info("Colis updated id=%s", colis_id)
         return to_out(colis)
 
-    def update_status(self, colis_id: UUID, payload: ColisStatusUpdate) -> ColisOut:
+    def update_status(self, colis_id: UUID, payload: ColisStatusUpdate, user: UserModel) -> ColisOut:
+        colis = self._get_or_404(colis_id)
+        self._check_owner(colis, user)
+        if NEXT_STATUT.get(colis.statut) != payload.statut:
+            raise ValidationError(f"Invalid status change: {colis.statut} -> {payload.statut.value}")
         colis = self.repository.set_status(colis_id, payload.statut.value)
-        if colis is None:
-            raise NotFoundError(f"Colis {colis_id} not found")
         self.historique_writer.append(
             colis_id=colis.id,
             statut=payload.statut.value,

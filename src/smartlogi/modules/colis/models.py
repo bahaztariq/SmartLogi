@@ -16,6 +16,15 @@ class StatutColis(StrEnum):
     LIVRE = "livré"
 
 
+# allowed status changes: each status can only move to the next one
+NEXT_STATUT: dict[str, str] = {
+    StatutColis.CREE: StatutColis.COLLECTE,
+    StatutColis.COLLECTE: StatutColis.EN_STOCK,
+    StatutColis.EN_STOCK: StatutColis.EN_TRANSIT,
+    StatutColis.EN_TRANSIT: StatutColis.LIVRE,
+}
+
+
 class PrioriteColis(StrEnum):
     BASSE = "basse"
     NORMALE = "normale"
