@@ -2,10 +2,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from smartlogi.modules.auth.models import Role
+from smartlogi.modules.auth.security import require_roles
 from smartlogi.modules.zones.schemas import ZoneCreate, ZoneOut, ZoneUpdate
 from smartlogi.shared.pagination import PaginatedResponse
 
-router = APIRouter(prefix="/zones", tags=["Zones"])
+router = APIRouter(prefix="/zones", tags=["Zones"], dependencies=[Depends(require_roles(Role.GESTIONNAIRE))])
 
 
 def get_service():

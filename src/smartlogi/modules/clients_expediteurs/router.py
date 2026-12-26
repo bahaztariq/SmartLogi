@@ -2,6 +2,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from smartlogi.modules.auth.models import Role
+from smartlogi.modules.auth.security import require_roles
 from smartlogi.modules.clients_expediteurs.schemas import (
     ClientExpediteurCreate,
     ClientExpediteurOut,
@@ -9,7 +11,7 @@ from smartlogi.modules.clients_expediteurs.schemas import (
 )
 from smartlogi.shared.pagination import PaginatedResponse
 
-router = APIRouter(prefix="/clients-expediteurs", tags=["Clients expéditeurs"])
+router = APIRouter(prefix="/clients-expediteurs", tags=["Clients expéditeurs"], dependencies=[Depends(require_roles(Role.GESTIONNAIRE))])
 
 
 def get_service():
